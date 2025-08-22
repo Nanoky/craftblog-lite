@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Sparkles, X, Loader2 } from 'lucide-react';
-import { suggestArticleTags } from '@/lib/actions';
+import { useSuggestTags } from '@/hooks/use-suggest-tags';
 import { useToast } from '@/hooks/use-toast';
 
 export default function NewArticlePage() {
@@ -16,12 +16,11 @@ export default function NewArticlePage() {
   const [content, setContent] = React.useState('');
   const [tags, setTags] = React.useState<string[]>([]);
   const [tagInput, setTagInput] = React.useState('');
-  const [isSuggesting, setIsSuggesting] = React.useState(false);
   const { toast } = useToast();
+  const { suggestTags, isSuggesting } = useSuggestTags();
 
   const handleSuggestTags = async () => {
-    setIsSuggesting(true);
-    const result = await suggestArticleTags(content);
+    const result = await suggestTags(content);
     if (result.error) {
       toast({
         variant: 'destructive',
@@ -36,7 +35,6 @@ export default function NewArticlePage() {
         description: `${newTags.length} new tags have been added.`,
       });
     }
-    setIsSuggesting(false);
   };
 
   const handleTagKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {

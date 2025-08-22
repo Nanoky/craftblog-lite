@@ -1,26 +1,36 @@
-import { notFound } from 'next/navigation';
-import { articles, Article } from '@/lib/mock-data';
+'use client';
+
+import { useEffect, useState } from 'react';
+import { notFound, useParams } from 'next/navigation';
+import { Article } from '@/ports/article-port';
+import { getArticleBySlug } from '@/usecases/get-article-by-slug';
+import { articleRepository } from '@/adapters/article-repository';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import Image from 'next/image';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
 
-export async function generateStaticParams() {
-  return articles.map((article) => ({
-    slug: article.slug,
-  }));
-}
+export default function ArticlePage() {
+  const params = useParams();
+  const slug = params.slug as string;
+  const [article, setArticle] = useState<Article | null | undefined>(undefined);
 
-function getArticle(slug: string): Article | undefined {
-  return articles.find((article) => article.slug === slug);
-}
+  useEffect(() => {
+    if (slug) {
+      getArticleBySlug(articleRepository, slug)
+        .then(setArticle)
+        .catch(() => setArticle(null));
+    }
+  }, [slug]);
 
-export default function ArticlePage({ params }: { params: { slug: string } }) {
-  const article = getArticle(params.slug);
-
-  if (!article) {
+  if (article === null) {
     notFound();
+  }
+
+  if (article === undefined) {
+    return <ArticlePage.Skeleton />;
   }
 
   return (
@@ -68,6 +78,30 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
             </div>
           </footer>
         </article>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+ArticlePage.Skeleton = function ArticlePageSkeleton() {
+  return (
+    <div className="flex flex-col min-h-screen">
+      <Header />
+      <main className="flex-1 py-12">
+        <div className="container max-w-3xl mx-auto">
+          <Skeleton className="h-12 w-3/4 mb-4" />
+          <div className="flex items-center gap-4 mb-8">
+            <Skeleton className="h-8 w-8 rounded-full" />
+            <Skeleton className="h-6 w-24" />
+          </div>
+          <Skeleton className="w-full aspect-video mb-8 rounded-lg" />
+          <div className="space-y-4">
+            <Skeleton className="h-6 w-full" />
+            <Skeleton className="h-6 w-full" />
+            <Skeleton className="h-6 w-5/6" />
+          </div>
+        </div>
       </main>
       <Footer />
     </div>

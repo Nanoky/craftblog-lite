@@ -1,11 +1,12 @@
 'use client';
 
-import type { Article } from '@/lib/mock-data';
+import type { Article } from '@/ports/article-port';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from './ui/badge';
+import { Skeleton } from './ui/skeleton';
 import { ArrowUpRight } from 'lucide-react';
 
 type ArticleCardProps = {
@@ -59,3 +60,36 @@ export function ArticleCard({ article }: ArticleCardProps) {
     </Card>
   );
 }
+
+ArticleCard.Skeleton = function ArticleCardSkeleton() {
+  return (
+    <Card className="flex flex-col overflow-hidden">
+      <CardHeader className="p-0">
+        <Skeleton className="w-full aspect-video" />
+      </CardHeader>
+      <CardContent className="p-6 flex-1">
+        <div className="flex gap-2 mb-2">
+          <Skeleton className="h-5 w-16" />
+          <Skeleton className="h-5 w-20" />
+        </div>
+        <Skeleton className="h-6 w-3/4 mb-2" />
+        <Skeleton className="h-6 w-full" />
+        <div className="mt-3 space-y-2">
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-1/2" />
+        </div>
+      </CardContent>
+      <CardFooter className="p-6 pt-0 flex justify-between items-center">
+        <div className="flex items-center gap-3">
+          <Skeleton className="h-10 w-10 rounded-full" />
+          <div>
+            <Skeleton className="h-4 w-24 mb-1" />
+            <Skeleton className="h-3 w-16" />
+          </div>
+        </div>
+        <Skeleton className="size-5" />
+      </CardFooter>
+    </Card>
+  );
+};
